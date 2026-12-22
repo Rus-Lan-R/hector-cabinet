@@ -110,6 +110,57 @@ test('После ошибки загрузки кнопка «Повторить
   assert.equal(await page.locator('tbody tr:visible').count(), 10)
 })
 
+test('Поиск и переход к позиции без цены не меняют итог заявки', async (t) => {
+  const browser = await chromium.launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  await page.goto(url)
+  const pending = (await getOrder()).items.find((item) => item.status === 'pending')
+  const exception = page.locator('.progress .exception')
+  const rows = page.locator('tbody tr:visible')
+  const total = page.locator('.bottom-total')
+  const subtotal = page.locator('.filtered-summary')
+
+  const label = (await exception.innerText()).replace(/\s+/g, ' ')
+  assert.ok(label.includes(pending.clientName))
+  assert.ok(label.includes(pending.quantity + ' ' + pending.unit))
+  await exception.click()
+  assert.equal(await rows.count(), 1)
+  assert.ok((await rows.innerText()).includes(pending.clientName))
+  assert.doesNotMatch(await rows.innerText(), /₽/)
+  assert.match(await total.innerText(), /131\s786\s₽/)
+
+  await page.locator('.filters').getByRole('button', { name: /^Все/ }).click()
+  assert.equal(await rows.count(), 10)
+  await page.getByRole('textbox').fill('НПВХ')
+  assert.equal(await rows.count(), 2)
+  assert.match(await subtotal.innerText(), /45\s264\s₽/)
+  assert.match(await total.innerText(), /131\s786\s₽/)
+  await page.getByRole('button', { name: 'Очистить поиск' }).click()
+  assert.equal(await subtotal.isVisible(), false)
+  assert.equal(await rows.count(), 10)
+})
+
+test('Обе кнопки согласования открывают один диалог, скачивание счёта вторично', async (t) => {
+  const browser = await chromium.launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  await page.goto(url)
+  await page.locator('.demo').click()
+  await page.getByRole('dialog').getByRole('button', { name: /Согласование/ }).click()
+  await page.locator('.heading .badge.review').waitFor()
+  assert.ok(await page.locator('.invoice a[download]:not(.primary)').isVisible())
+
+  const dialog = page.getByRole('dialog')
+  await page.locator('.progress button.primary', { hasText: 'Согласовать 9 позиций' }).click()
+  const proposal = await dialog.innerText()
+  await dialog.getByRole('button', { name: 'Отмена' }).click()
+  await page.locator('.bottom-total').getByRole('button', { name: 'К согласованию' }).click()
+  assert.equal(await dialog.innerText(), proposal)
+  await dialog.getByRole('button', { name: 'Согласовать', exact: true }).click()
+  await page.locator('.heading .badge.approved').waitFor()
+})
+
 // A label can wrap even when the entire header fits inside the viewport.
 function layoutIssues() {
   const issues = []
@@ -126,7 +177,7 @@ function layoutIssues() {
     }
   }
   for (const group of document.querySelectorAll(
-    '.topbar .wrap, .toolbar, .positions, .steps, .invoice, .invoice-actions, .heading, td, th',
+    '.topbar .wrap, .toolbar, .positions, .steps, .invoice, .invoice-actions, .heading, .exception, .bottom-total, td, th',
   )) {
     if (group.scrollWidth > group.clientWidth + 1) issues.push('Переполнение: ' + group.className)
   }
@@ -142,6 +193,16 @@ function layoutIssues() {
     }
   }
   if (document.documentElement.scrollWidth > innerWidth) issues.push('Горизонтальная прокрутка')
+  const search = document.querySelector('.search input')
+  if (search.clientWidth) {
+    const preview = document.createElement('span')
+    preview.style.cssText = 'position:absolute;white-space:nowrap;visibility:hidden'
+    preview.style.font = getComputedStyle(search, '::placeholder').font
+    preview.textContent = search.placeholder
+    document.body.append(preview)
+    if (preview.offsetWidth > search.clientWidth) issues.push('Обрезана подсказка поиска')
+    preview.remove()
+  }
   if (
     document.querySelectorAll('nav button').length !== 2 ||
     [...document.querySelectorAll('nav button')].some((button) => !button.offsetWidth)
@@ -181,7 +242,7 @@ for (const minFont of [0, 17]) {
   })
 }
 
-test('На маленьком телефоне доступны оба раздела, все этапы и согласование', async (t) => {
+test('На маленьком телефоне доступны разделы, поиск, все этапы и согласование', async (t) => {
   const browser = await chromium.launch()
   t.after(() => browser.close())
   const page = await browser.newPage({
@@ -198,6 +259,15 @@ test('На маленьком телефоне доступны оба разд�
     assert.equal(await dialog.locator('h2').innerText(), section)
     await tap('Закрыть')
   }
+  await tap('Поиск по товарам')
+  const input = page.getByRole('textbox')
+  assert.ok(await input.evaluate((element) => element === document.activeElement))
+  await input.fill('Тройник')
+  assert.equal(await page.locator('tbody tr:visible').count(), 2)
+  assert.match(await page.locator('.filtered-summary').innerText(), /5\s880\s₽/)
+  await tap('Очистить поиск')
+  assert.equal(await page.locator('tbody tr:visible').count(), 10)
+  assert.equal(await input.isVisible(), false)
   await tap('Демо-режим')
   assert.ok(await dialog.evaluate((el) => el.scrollHeight <= el.clientHeight + 1))
   assert.equal(await dialog.locator('.api-link').getAttribute('href'), orderPath + '?stage=matching')

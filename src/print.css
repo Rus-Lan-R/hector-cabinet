@@ -4,7 +4,7 @@
   body { font-size: 9pt }
   .wrap { width: 100% }
   .card { box-shadow: none; border: 0; border-radius: 0 }
-  .topbar, .copy, .tools, .steps, .status-copy button, .invoice-actions,
+  .topbar, .copy, .tools, .steps, .status-copy button, .invoice-actions, .filtered-summary, .bottom-total .btn,
   .toolbar, .empty, footer, dialog, td.original img, th.cost svg { display: none }
   .heading { margin: 0 0 10px }
   .title { width: auto }
@@ -15,7 +15,10 @@
   .status-copy { margin: 0; max-width: none }
   .status-copy h2, .no-bill h2 { font-size: 13pt }
   .status-copy p, .invoice p, .invoice small { font-size: 9pt; margin: 3px 0; line-height: 1.3; justify-content: flex-start }
+  .invoice-total { margin: 0 }
   .amount { font-size: 16pt; margin: 0 }
+  .shipping-basis { display: none }
+  th.shipping small { font-size: 8pt }
   .print-payer { display: block; margin-block: 10px 14px; padding-top: 10px; border-top: 1px solid var(--border) }
   .print-payer p { font-weight: 600 }
   .print-payer p:last-child { display: none }

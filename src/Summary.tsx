@@ -1,4 +1,4 @@
-import { ArrowDown, Check, Download, Eye, FileClock, Info } from 'lucide-react'
+import { ArrowDown, Check, Clock3, Download, Eye, FileClock, Info, PackageX } from 'lucide-react'
 import { formatMoney, stages, type Stage, type OrderView } from './order'
 import { stageText } from './stages'
 
@@ -35,11 +35,21 @@ function Progress({ stage }: { stage: Stage }) {
   )
 }
 
-export function InvoiceActions({ invoice }: { invoice: NonNullable<OrderView['invoice']> }) {
+export function InvoiceActions({
+  invoice,
+  primary = true,
+}: {
+  invoice: NonNullable<OrderView['invoice']>
+  primary?: boolean
+}) {
   const openLabel = 'Открыть счёт в новой вкладке'
   return (
     <div className="invoice-actions">
-      <a className="btn primary" href={invoice.downloadUrl} download={invoice.filename}>
+      <a
+        className={primary ? 'btn download primary' : 'btn download'}
+        href={invoice.downloadUrl}
+        download={invoice.filename}
+      >
         <Download size={18} /> Скачать счёт <span>PDF</span>
       </a>
       <a
@@ -73,12 +83,14 @@ export function Invoice({ view }: { view: OrderView }) {
         <h2>Счёт № {view.invoice.number}</h2>
         <span className="badge amber">{view.paymentStatus === 'unpaid' ? 'Не оплачен' : 'Оплачен'}</span>
       </div>
-      <strong className="amount">{formatMoney(view.totalKopecks)}</strong>
-      <p>
-        За {view.matchedCount} позиций
-        {view.pendingCount ? '. Сумма может измениться.' : ', без тройника DN160/110.'}
-      </p>
-      <InvoiceActions invoice={view.invoice} />
+      <div className="invoice-total">
+        <strong className="amount">{formatMoney(view.totalKopecks)}</strong>
+        <p>
+          За {view.matchedCount} позиций
+          {view.pendingCount > 0 ? '. Сумма может измениться.' : ' из ' + view.items.length}
+        </p>
+      </div>
+      <InvoiceActions invoice={view.invoice} primary={view.stage !== 'review'} />
       <small>
         <Info size={14} />{' '}
         {view.pendingCount ? 'Учебный счёт, не для оплаты' : 'PDF с этапа подбора, не для оплаты'}
@@ -89,18 +101,43 @@ export function Invoice({ view }: { view: OrderView }) {
 
 type SummaryProps = {
   view: OrderView
-  onPending: () => void
+  onShowItems: (filter: 'pending' | 'unavailable') => void
   onReview: () => void
 }
 
-export function Summary({ view, onPending, onReview }: SummaryProps) {
+function Exception({ view, onShowItems }: Pick<SummaryProps, 'view' | 'onShowItems'>) {
+  const status = view.pendingCount ? 'pending' : 'unavailable'
+  const items = view.items.filter((item) => item.status === status)
+  if (view.stage === 'received' || !items.length) return null
+  const [item] = items
+  return (
+    <button className="exception" onClick={() => onShowItems(status)} aria-controls="positions">
+      <span className="exception-kind">
+        {status === 'pending' ? <Clock3 size={16} /> : <PackageX size={16} />}
+        {status === 'pending' ? 'В подборе' : 'Нет в наличии'}
+      </span>
+      <span className="exception-product">
+        {items.length === 1 ? (
+          <>
+            {item.clientName} <span>· {item.quantity} {item.unit}</span>
+          </>
+        ) : (
+          <>Показать позиции ({items.length})</>
+        )}
+      </span>
+      <ArrowDown size={16} />
+    </button>
+  )
+}
+
+export function Summary({ view, onShowItems, onReview }: SummaryProps) {
   const { stage } = view
   return (
     <div className="summary">
       <section className="card progress">
         <div className="status-copy" aria-live="polite">
           <h2>
-            {stage === 'received' && 'Заявка принята'}
+            {stage === 'received' && <>Проверяем {view.items.length} позиций</>}
             {stage === 'matching' && (
               <>
                 Подобрано{' '}
@@ -110,18 +147,14 @@ export function Summary({ view, onPending, onReview }: SummaryProps) {
                 позиций
               </>
             )}
-            {stage === 'review' && 'Предложение готово'}
-            {stage === 'approved' && 'Заявка согласована'}
+            {stage === 'review' && 'Проверьте цены и сроки'}
+            {stage === 'approved' && <>Согласовано {view.matchedCount} позиций</>}
           </h2>
-          <p>{stageText[stage].message}</p>
-          {stage === 'matching' && (
-            <button className="text-link" onClick={onPending}>
-              Что ещё подбирают? <ArrowDown size={16} />
-            </button>
-          )}
+          {stageText[stage].message && <p>{stageText[stage].message}</p>}
+          <Exception view={view} onShowItems={onShowItems} />
           {stage === 'review' && (
-            <button className="text-link" onClick={onReview}>
-              Согласовать {view.matchedCount} позиций <Check size={17} />
+            <button className="btn primary approve" onClick={onReview}>
+              <Check size={18} /> Согласовать {view.matchedCount} позиций
             </button>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowRight,
@@ -6,8 +6,10 @@ import {
   ArrowUpDown,
   Clock3,
   FileDown,
+  PackageX,
   Search,
   SearchX,
+  Truck,
   X,
 } from 'lucide-react'
 import { filterItems, formatMoney, type Item, type Filter, type OrderView } from './order'
@@ -32,7 +34,7 @@ function Shipping({ eta }: { eta: string | null }) {
   return (
     <>
       {time}
-      <small>после оплаты</small>
+      <small className="shipping-basis">после оплаты</small>
     </>
   )
 }
@@ -48,7 +50,10 @@ function Position({
 }) {
   const matched = item.status === 'matched'
   return (
-    <tr className={visible ? undefined : 'filtered-out'}>
+    <tr
+      className={visible ? undefined : 'filtered-out'}
+      data-status={invoiceAvailable ? item.status : undefined}
+    >
       <td className="num">{item.id}</td>
       <td className="original">
         <div>
@@ -77,7 +82,9 @@ function Position({
                 {invoiceAvailable ? 'В подборе' : 'Ожидает подбора'}
               </span>
             ) : (
-              <strong>Нет в наличии</strong>
+              <span className="waiting">
+                <PackageX size={15} /> Нет в наличии
+              </span>
             )}
             {invoiceAvailable && <small>Не входит в сумму счёта</small>}
           </div>
@@ -98,13 +105,15 @@ function Position({
             {formatMoney(item.lineTotalKopecks)}
           </td>
           <td className="shipping">
-            <small className="mobile-label">Отгрузка</small>
+            <small className="mobile-label">
+              <Truck size={16} /> Отгрузка
+            </small>
             <Shipping eta={item.shippingEta} />
           </td>
         </>
       ) : (
         <td className="no-price" colSpan={3}>
-          {item.status === 'pending' ? 'Цена и срок появятся после подбора' : 'Поставщик не найден'}
+          {item.status === 'pending' ? 'Цена и срок появятся после подбора' : 'Отгрузка недоступна'}
         </td>
       )}
     </tr>
@@ -128,10 +137,15 @@ type PositionsProps = {
   filter: Filter
   onQuery: (value: string) => void
   onFilter: (value: Filter) => void
+  onReview: () => void
 }
 
-export function Positions({ view, query, filter, onFilter, onQuery }: PositionsProps) {
+export function Positions({ view, query, filter, onFilter, onQuery, onReview }: PositionsProps) {
   const [sort, setSort] = useState<Sort>('none')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const section = useRef<HTMLElement>(null)
+  const searchInput = useRef<HTMLInputElement>(null)
+  const searchButton = useRef<HTMLButtonElement>(null)
   const filters: [Filter, string, number][] = [
     ['all', 'Все', view.items.length],
     ['matched', 'Подобраны', view.matchedCount],
@@ -141,11 +155,48 @@ export function Positions({ view, query, filter, onFilter, onQuery }: PositionsP
   const rows = sortByCost(view.items, sort)
   const results = filterItems(rows, filter, query)
   const visibleRows = new Set(results)
+  const filtered = filter !== 'all' || query.trim() !== ''
+  const priced = results.filter((item) => item.status === 'matched')
+  const subtotal = priced.reduce((sum, item) => sum + item.lineTotalKopecks, 0)
+  const showSearch = searchOpen || query !== ''
+
+  useLayoutEffect(() => {
+    if (searchOpen) searchInput.current?.focus()
+  }, [searchOpen])
+
+  // When filtering from the sticky toolbar, start at the first result.
+  useLayoutEffect(() => {
+    const node = section.current
+    if (node && node.getBoundingClientRect().top < 0) {
+      node.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+  }, [query, filter])
+
+  function closeSearch() {
+    onQuery('')
+    setSearchOpen(false)
+    requestAnimationFrame(() => {
+      if (searchButton.current?.offsetWidth) searchButton.current.focus()
+      else searchInput.current?.focus()
+    })
+  }
+
+  function reset() {
+    closeSearch()
+    onFilter('all')
+  }
+
   const SortIcon = sort === 'ascending' ? ArrowUp : sort === 'descending' ? ArrowDown : ArrowUpDown
   const downloadLabel = 'Скачать видимые позиции в CSV'
   return (
-    <section className="card positions" id="positions" tabIndex={-1} aria-labelledby="positions-heading">
-      <div className="toolbar">
+    <section
+      ref={section}
+      className="card positions"
+      id="positions"
+      tabIndex={-1}
+      aria-labelledby="positions-heading"
+    >
+      <div className={showSearch ? 'toolbar searching' : 'toolbar'}>
         <h2 id="positions-heading">Состав заявки</h2>
         <div className="filters" role="group" aria-label="Статус позиции">
           {filters.map(
@@ -157,19 +208,34 @@ export function Positions({ view, query, filter, onFilter, onQuery }: PositionsP
               ),
           )}
         </div>
-        <div className="search">
+        <button
+          ref={searchButton}
+          className="btn square search-toggle"
+          aria-label="Поиск по товарам"
+          aria-controls="item-search"
+          aria-expanded={showSearch}
+          onClick={() => setSearchOpen(true)}
+        >
+          <Search size={18} />
+        </button>
+        <div className="search" id="item-search">
           <Search size={17} />
           <input
+            ref={searchInput}
             aria-label="Поиск по названию или артикулу"
-            placeholder="Поиск по товарам"
+            placeholder="Товар или артикул"
             value={query}
             onChange={(e) => onQuery(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') onQuery('')
+              if (e.key === 'Escape') closeSearch()
             }}
           />
-          {query && (
-            <button className="icon-btn" onClick={() => onQuery('')} aria-label="Очистить поиск">
+          {showSearch && (
+            <button
+              className="icon-btn"
+              onClick={closeSearch}
+              aria-label={query ? 'Очистить поиск' : 'Закрыть поиск'}
+            >
               <X size={16} />
             </button>
           )}
@@ -184,9 +250,22 @@ export function Positions({ view, query, filter, onFilter, onQuery }: PositionsP
           <FileDown size={18} />
         </button>
       </div>
-      <span className="sr-only" role="status">
-        Показано позиций: {results.length}
-      </span>
+      <div role="status">
+        {filtered && results.length > 0 && (
+          <div className="filtered-summary">
+            <span>Показано {results.length} из {view.items.length}</span>
+            {priced.length > 0 && (
+              <span>
+                {priced.length === results.length ? 'По фильтру' : `За ${priced.length} из ${results.length}`}{' '}
+                <strong>{formatMoney(subtotal)}</strong>
+              </span>
+            )}
+            <button className="text-link" onClick={reset} aria-label="Сбросить поиск и фильтры">
+              <X size={15} /> Сбросить
+            </button>
+          </div>
+        )}
+      </div>
       <table aria-label="Товары по заявке">
         <thead>
           <tr>
@@ -216,6 +295,7 @@ export function Positions({ view, query, filter, onFilter, onQuery }: PositionsP
             </th>
             <th className="shipping" scope="col">
               Отгрузка
+              {view.invoice && <small>после оплаты</small>}
             </th>
           </tr>
         </thead>
@@ -231,25 +311,24 @@ export function Positions({ view, query, filter, onFilter, onQuery }: PositionsP
         </tbody>
       </table>
       {!results.length && (
-        <div className="empty">
+        <div className="empty" role="status">
           <SearchX />
           <h3>Ничего не найдено</h3>
-          <p>Проверьте название или артикул товара.</p>
-          <button
-            className="text-link"
-            onClick={() => {
-              onQuery('')
-              onFilter('all')
-            }}
-          >
+          <p>Проверьте название, артикул или выбранный фильтр.</p>
+          <button className="text-link" onClick={reset}>
             Сбросить поиск и фильтры
           </button>
         </div>
       )}
       {view.totalKopecks !== null && (
         <div className="bottom-total">
-          <span>Итого за {view.matchedCount} подобранных позиций</span>
+          <span>Всего по счёту · {view.matchedCount} позиций</span>
           <strong>{formatMoney(view.totalKopecks)}</strong>
+          {view.stage === 'review' && (
+            <button className="btn primary" onClick={onReview}>
+              К согласованию <ArrowRight size={16} />
+            </button>
+          )}
         </div>
       )}
     </section>

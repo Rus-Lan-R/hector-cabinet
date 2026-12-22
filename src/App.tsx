@@ -163,12 +163,14 @@ export function App({ number }: { number: string }) {
     if (result) requestAnimationFrame(() => document.querySelector('h1')?.focus())
   }
 
-  function showPending() {
-    setFilter('pending')
+  function showItems(status: 'pending' | 'unavailable') {
+    setFilter(status)
     setQuery('')
-    const positions = document.getElementById('positions')!
-    positions.focus({ preventScroll: true })
-    positions.scrollIntoView({ block: 'start' })
+    requestAnimationFrame(() => {
+      const positions = document.getElementById('positions')
+      positions?.focus({ preventScroll: true })
+      positions?.scrollIntoView({ block: 'start' })
+    })
   }
 
   return (
@@ -192,7 +194,7 @@ export function App({ number }: { number: string }) {
             </button>
           </div>
         </div>
-        <Summary view={view} onPending={showPending} onReview={() => setPanel('review')} />
+        <Summary view={view} onShowItems={showItems} onReview={() => setPanel('review')} />
         <div className="print-payer">
           <Payer order={view} />
         </div>
@@ -203,6 +205,7 @@ export function App({ number }: { number: string }) {
           onFilter={setFilter}
           query={query}
           onQuery={setQuery}
+          onReview={() => setPanel('review')}
         />
       </main>
       <footer className="wrap">
