@@ -10,8 +10,7 @@ import tarfile
 import tempfile
 import time
 from pathlib import Path
-from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
 RELEASES = ROOT / 'releases'
@@ -41,15 +40,18 @@ def start(revision):
 
 def verify(revision):
     pdf = (RELEASES / revision / 'src/server/invoice-demo.pdf').read_bytes()
+    headers = {'User-Agent': 'HectorCabinetDeploy/1.0'}
+    version = Request(f'{SITE}/revision.txt?check={revision}', headers=headers)
+    invoice = Request(f'{SITE}/api/orders/853933/invoice?download=1', headers=headers)
     for _ in range(12):
         try:
-            with urlopen(f'{SITE}/revision.txt?check={revision}', timeout=6) as response:
+            with urlopen(version, timeout=6) as response:
                 current = response.read(64).decode().strip()
-            with urlopen(f'{SITE}/api/orders/853933/invoice?download=1', timeout=8) as response:
+            with urlopen(invoice, timeout=8) as response:
                 if current == revision and response.read(len(pdf) + 1) == pdf:
                     return
-        except (OSError, URLError, UnicodeError):
-            pass
+        except (OSError, UnicodeError) as error:
+            print('Public check:', type(error).__name__, getattr(error, 'code', ''), flush=True)
         time.sleep(3)
     raise RuntimeError('Public revision or invoice check failed')
 
