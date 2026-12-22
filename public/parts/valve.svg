@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="shell" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#bd4d22" />
+      <stop offset="6%" stop-color="#ed7e45" />
+      <stop offset="16%" stop-color="#feaf76" />
+      <stop offset="24%" stop-color="#f59a60" />
+      <stop offset="41%" stop-color="#eb7539" />
+      <stop offset="61%" stop-color="#de6025" />
+      <stop offset="78%" stop-color="#c1481a" />
+      <stop offset="92%" stop-color="#9d3313" />
+      <stop offset="100%" stop-color="#c45526" />
+    </linearGradient>
+    <linearGradient id="lip" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d56535" />
+      <stop offset="10%" stop-color="#fd9e64" />
+      <stop offset="19%" stop-color="#ffc394" />
+      <stop offset="29%" stop-color="#ff9659" />
+      <stop offset="53%" stop-color="#ef7031" />
+      <stop offset="73%" stop-color="#cb4916" />
+      <stop offset="89%" stop-color="#ab3613" />
+      <stop offset="100%" stop-color="#d2632e" />
+    </linearGradient>
+    <linearGradient id="edge" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffa66b" />
+      <stop offset="48%" stop-color="#eb793a" />
+      <stop offset="100%" stop-color="#f2995e" />
+    </linearGradient>
+    <linearGradient id="inner" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#56200e" />
+      <stop offset="27%" stop-color="#73250d" />
+      <stop offset="56%" stop-color="#8d3514" />
+      <stop offset="80%" stop-color="#ae4418" />
+      <stop offset="100%" stop-color="#da672d" />
+    </linearGradient>
+    <linearGradient id="seam" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#993b11" />
+      <stop offset="19%" stop-color="#e6854c" />
+      <stop offset="39%" stop-color="#ce541d" />
+      <stop offset="93%" stop-color="#7e2c12" />
+      <stop offset="100%" stop-color="#b4491c" />
+    </linearGradient>
+    <linearGradient id="rubber" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#271d1c" />
+      <stop offset="70%" stop-color="#4a2d1c" />
+      <stop offset="100%" stop-color="#6a4027" />
+    </linearGradient>
+    <filter id="blur" x="-100%" y="-200%" width="300%" height="500%">
+      <feGaussianBlur stdDeviation="2" />
+    </filter>
+    <linearGradient id="plate" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#454549" />
+      <stop offset="75%" stop-color="#2d2f32" />
+      <stop offset="100%" stop-color="#39302b" />
+    </linearGradient>
+    <linearGradient id="wall" x2="35%" y2="90%">
+      <stop offset="0%" stop-color="#a94012" />
+      <stop offset="12%" stop-color="#eb7438" />
+      <stop offset="60%" stop-color="#d9571a" />
+      <stop offset="100%" stop-color="#a63710" />
+    </linearGradient>
+    <linearGradient id="body" x2="55%" y2="100%">
+      <stop offset="0%" stop-color="#dc5a22" />
+      <stop offset="12%" stop-color="#ff9458" />
+      <stop offset="68%" stop-color="#ed6c2c" />
+      <stop offset="100%" stop-color="#e25d29" />
+    </linearGradient>
+    <linearGradient id="lever" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f43720" />
+      <stop offset="30%" stop-color="#ff6d4a" />
+      <stop offset="100%" stop-color="#d82210" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="46" cy="81" rx="37" ry="5" transform="rotate(-3 46 81)" fill="#3c2619" opacity=".15" filter="url(#blur)" />
+  <g transform="translate(68 52) rotate(-16)">
+    <path d="M0 -14 L17 -14 A7.84 14 0 0 1 17 14 L0 14 A7.84 14 0 0 0 0 -14Z" fill="url(#shell)" />
+    <path d="M16 -14 L17 -14 A7.84 14 0 0 1 17 14 L16 14 A7.84 14 0 0 0 16 -14Z" fill="url(#edge)" />
+  </g>
+  <path d="M42 48 82 36V70Q82 72 80 73L43 85Z" fill="url(#wall)" />
+  <path d="M22 36 43 48V85L24 74Q22 73 22 71Z" fill="url(#body)" />
+  <path d="M21 37 42 49 83 36V40L42 53 21 41Z" fill="url(#seam)" />
+  <path d="M21 37 42 49 83 36V38L42 51 21 39Z" fill="url(#lip)" />
+  <path d="M20 32 42 44 84 32V36Q84 37 82 38L42 50L20 38Z" fill="#232226" />
+  <path d="M20 32 42 44V50L20 38Z" fill="#555157" />
+  <path d="M20 32 62 19 84 32 42 45Z" fill="url(#plate)" />
+  <path d="M20 32 42 44 84 32 42 46Z" fill="#716c68" />
+  <ellipse cx="27" cy="32" rx="2.4" ry="1.6" fill="#242429" />
+  <ellipse cx="27" cy="31.2" rx="2.1" ry="1.45" fill="#bbbfc4" />
+  <ellipse cx="43" cy="41" rx="2.4" ry="1.6" fill="#242429" />
+  <ellipse cx="43" cy="40.2" rx="2.1" ry="1.45" fill="#bbbfc4" />
+  <ellipse cx="62" cy="22.6" rx="2.4" ry="1.6" fill="#242429" />
+  <ellipse cx="62" cy="21.8" rx="2.1" ry="1.45" fill="#bbbfc4" />
+  <ellipse cx="77" cy="32" rx="2.4" ry="1.6" fill="#242429" />
+  <ellipse cx="77" cy="31.2" rx="2.1" ry="1.45" fill="#bbbfc4" />
+  <ellipse cx="52" cy="32" rx="10" ry="5" fill="#212124" />
+  <ellipse cx="52" cy="29" rx="9" ry="5" fill="#9f2013" />
+  <ellipse cx="52" cy="27" rx="9" ry="5" fill="url(#lever)" />
+  <path d="M40 25 64 18V23L40 30Z" fill="#b92a16" />
+  <path d="M35 22 59 15 64 18 40 25Z" fill="url(#lever)" />
+  <path d="M35 22 40 25V30L35 27Z" fill="#ee4022" />
+  <path d="M52 64 66 60 66 56 74 60 66 69 66 65 52 69Z" fill="#a63c15" />
+  <path d="M52 63 66 59 66 55 74 60 66 68 66 64 52 68Z" fill="#f98847" />
+  <g transform="translate(17 66) rotate(-16)">
+    <path d="M0 -14 L18 -14 A7.84 14 0 0 1 18 14 L0 14 A7.84 14 0 0 0 0 -14Z" fill="url(#shell)" />
+    <g transform="translate(-0.5 0) scale(0.933)">
+      <path d="M16.7 -17 L20 -15 A8.4 15 0 0 1 20 15 L16.7 17 A9.52 17 0 0 0 16.7 -17Z" fill="url(#seam)" />
+      <path d="M0 -17 L17 -17 A9.52 17 0 0 1 17 17 L0 17 A9.52 17 0 0 0 0 -17Z" fill="url(#shell)" />
+      <path d="M5 -17.4 L6.5 -17 A9.52 17 0 0 1 6.5 17 L5 17.4 A9.74 17.4 0 0 0 5 -17.4Z" fill="url(#seam)" />
+      <path d="M0 -18.5 L5 -18.5 A10.36 18.5 0 0 1 5 18.5 L0 18.5 A10.36 18.5 0 0 0 0 -18.5Z" fill="url(#lip)" />
+      <path d="M-1 -18.5 L0 -18.5 A10.36 18.5 0 0 1 0 18.5 L-1 18.5 A10.36 18.5 0 0 0 -1 -18.5Z" fill="url(#edge)" />
+      <ellipse cx="-1" cy="0" rx="10.36" ry="18.5" fill="url(#edge)" />
+      <ellipse cx="-1" cy="0" rx="9.43" ry="16.84" fill="url(#seam)" />
+      <ellipse cx="-1" cy="0" rx="9.07" ry="16.19" fill="url(#rubber)" />
+      <ellipse cx="-0.6" cy="0" rx="8.13" ry="14.52" fill="url(#inner)" />
+    </g>
+  </g>
+</svg>

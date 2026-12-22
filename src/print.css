@@ -1,0 +1,36 @@
+@page { size: A4; margin: 12mm }
+@media print {
+  :root { color: black; background: white; print-color-adjust: exact }
+  body { font-size: 9pt }
+  .wrap { width: 100% }
+  .card { box-shadow: none; border: 0; border-radius: 0 }
+  .topbar, .copy, .tools, .steps, .status-copy button, .invoice-actions,
+  .toolbar, .empty, footer, dialog, td.original img, th.cost svg { display: none }
+  .heading { margin: 0 0 10px }
+  .title { width: auto }
+  table { table-layout: fixed }
+  h1 { font-size: 18pt }
+  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 0 }
+  .progress, .invoice { display: block; min-height: auto; padding: 0; background: none }
+  .status-copy { margin: 0; max-width: none }
+  .status-copy h2, .no-bill h2 { font-size: 13pt }
+  .status-copy p, .invoice p, .invoice small { font-size: 9pt; margin: 3px 0; line-height: 1.3; justify-content: flex-start }
+  .amount { font-size: 16pt; margin: 0 }
+  .print-payer { display: block; margin-block: 10px 14px; padding-top: 10px; border-top: 1px solid var(--border) }
+  .print-payer p { font-weight: 600 }
+  .print-payer p:last-child { display: none }
+  .details { display: flex; flex-wrap: wrap; gap: 2px 6px; margin: 4px 0 }
+  .details dd { margin-right: 10px }
+  .positions { overflow: visible }
+  .filtered-out { display: table-row }
+  tr { break-inside: avoid }
+  thead th, td, td small, .no-price { font-size: 8pt; line-height: 1.3; padding-block: 6px }
+  td small { margin-top: 2px; padding: 0 }
+  .qty, .price, .cost { white-space: nowrap }
+  th.offer span, th.price span { display: inline }
+  .offer { padding-left: 15px }
+  .offer > svg { width: 11px }
+  .shipping { padding-left: 2% }
+  .bottom-total { padding: 10px 0; justify-content: flex-end; font-size: 10pt }
+  .bottom-total strong { font-size: 14pt }
+}

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="shell" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#bd4d22" />
+      <stop offset="6%" stop-color="#ed7e45" />
+      <stop offset="16%" stop-color="#feaf76" />
+      <stop offset="24%" stop-color="#f59a60" />
+      <stop offset="41%" stop-color="#eb7539" />
+      <stop offset="61%" stop-color="#de6025" />
+      <stop offset="78%" stop-color="#c1481a" />
+      <stop offset="92%" stop-color="#9d3313" />
+      <stop offset="100%" stop-color="#c45526" />
+    </linearGradient>
+    <linearGradient id="lip" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d56535" />
+      <stop offset="10%" stop-color="#fd9e64" />
+      <stop offset="19%" stop-color="#ffc394" />
+      <stop offset="29%" stop-color="#ff9659" />
+      <stop offset="53%" stop-color="#ef7031" />
+      <stop offset="73%" stop-color="#cb4916" />
+      <stop offset="89%" stop-color="#ab3613" />
+      <stop offset="100%" stop-color="#d2632e" />
+    </linearGradient>
+    <linearGradient id="edge" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffa66b" />
+      <stop offset="48%" stop-color="#eb793a" />
+      <stop offset="100%" stop-color="#f2995e" />
+    </linearGradient>
+    <linearGradient id="inner" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#56200e" />
+      <stop offset="27%" stop-color="#73250d" />
+      <stop offset="56%" stop-color="#8d3514" />
+      <stop offset="80%" stop-color="#ae4418" />
+      <stop offset="100%" stop-color="#da672d" />
+    </linearGradient>
+    <linearGradient id="seam" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#993b11" />
+      <stop offset="19%" stop-color="#e6854c" />
+      <stop offset="39%" stop-color="#ce541d" />
+      <stop offset="93%" stop-color="#7e2c12" />
+      <stop offset="100%" stop-color="#b4491c" />
+    </linearGradient>
+    <linearGradient id="rubber" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#271d1c" />
+      <stop offset="70%" stop-color="#4a2d1c" />
+      <stop offset="100%" stop-color="#6a4027" />
+    </linearGradient>
+    <filter id="blur" x="-100%" y="-200%" width="300%" height="500%">
+      <feGaussianBlur stdDeviation="2" />
+    </filter>
+  </defs>
+  <ellipse cx="47" cy="75" rx="37" ry="6" transform="rotate(-15 47 75)" fill="#3c2619" opacity=".15" filter="url(#blur)" />
+  <g transform="translate(50 49) rotate(-31)">
+    <path d="M-25 -23 L25 -23 A14.49 23 0 0 1 25 23 L-25 23 A14.49 23 0 0 0 -25 -23Z" fill="url(#shell)" />
+    <path d="M17 -23 L20 -25 A15.75 25 0 0 1 20 25 L17 23 A14.49 23 0 0 0 17 -23Z" fill="url(#seam)" />
+    <path d="M20 -25 L25 -25 A15.75 25 0 0 1 25 25 L20 25 A15.75 25 0 0 0 20 -25Z" fill="url(#lip)" />
+    <path d="M25 -25 L26 -25 A15.75 25 0 0 1 26 25 L25 25 A15.75 25 0 0 0 25 -25Z" fill="url(#edge)" />
+    <path d="M0 -23 L1 -23 A14.49 23 0 0 1 1 23 L0 23 A14.49 23 0 0 0 0 -23Z" fill="url(#seam)" />
+    <path d="M-1 -23 L0 -23 A14.49 23 0 0 1 0 23 L-1 23 A14.49 23 0 0 0 -1 -23Z" fill="url(#lip)" />
+    <path d="M-17 -23 L-16 -23 A14.49 23 0 0 1 -16 23 L-17 23 A14.49 23 0 0 0 -17 -23Z" fill="url(#seam)" />
+    <path d="M-24 -25 L-17 -25 A15.75 25 0 0 1 -17 25 L-24 25 A15.75 25 0 0 0 -24 -25Z" fill="url(#lip)" />
+    <ellipse cx="-24" cy="0" rx="15.75" ry="25" fill="url(#edge)" />
+    <ellipse cx="-24" cy="0" rx="14.33" ry="22.75" fill="url(#seam)" />
+    <ellipse cx="-24" cy="0" rx="13.78" ry="21.88" fill="url(#rubber)" />
+    <ellipse cx="-23.6" cy="0" rx="12.36" ry="19.63" fill="url(#inner)" />
+  </g>
+</svg>
