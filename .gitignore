@@ -6,5 +6,11 @@ next-env.d.ts
 coverage/
 .env*
 .vercel/
+deploy/secrets/
+deploy/current
+deploy/releases/
+deploy/.publish.lock
+release.tar.gz
+__pycache__/
 .DS_Store
 *.log

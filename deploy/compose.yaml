@@ -1,0 +1,62 @@
+name: hector-cabinet
+
+x-defaults: &defaults
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: local
+    options: { max-size: "5m", max-file: "2" }
+
+services:
+  web:
+    <<: *defaults
+    image: node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+    user: "${APP_USER:?Set APP_USER}"
+    working_dir: /app
+    command: ["node", "server.js"]
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    volumes:
+      - ./releases/${REVISION:?Set REVISION}:/app:ro
+    mem_limit: 384m
+    networks: [app]
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          fetch('http://127.0.0.1:3000/api/orders/853933')
+            .then(r => r.json())
+            .then(o => process.exit(o.invoice && o.number === '853933' ? 0 : 1))
+            .catch(() => process.exit(1))
+      interval: 30s
+      start_interval: 2s
+      start_period: 15s
+      timeout: 5s
+      retries: 3
+
+  tunnel:
+    <<: *defaults
+    image: cloudflare/cloudflared@sha256:4955524aeaa379e154023d5a027c250f7b35041a2e7e950cf13f144bc9b9c5ba
+    user: "${APP_USER:?Set APP_USER}"
+    command: ["tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/tunnel"]
+    secrets: [tunnel]
+    networks: [app, edge]
+    depends_on:
+      web:
+        condition: service_healthy
+
+networks:
+  app:
+    internal: true
+  edge: {}
+
+secrets:
+  tunnel:
+    file: ./secrets/tunnel

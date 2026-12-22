@@ -12,6 +12,10 @@ let app
 let url
 
 before(async () => {
+  if (process.env.HECTOR_TEST_PORT) {
+    url = 'http://' + host + ':' + Number(process.env.HECTOR_TEST_PORT)
+    return
+  }
   await once(server.listen(0, host), 'listening')
   const { port } = server.address()
   url = 'http://' + host + ':' + port

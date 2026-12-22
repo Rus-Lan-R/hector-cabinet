@@ -1,0 +1,87 @@
+name: Test and deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hector-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.repository == 'Rus-Lan-R/hector-cabinet' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: NEXT_STANDALONE=1 npm run build
+      - name: Test the standalone server and package the release
+        run: |
+          set -euo pipefail
+          cp -R public .next/standalone/
+          cp -R .next/static .next/standalone/.next/
+          cmp src/server/invoice-demo.pdf .next/standalone/src/server/invoice-demo.pdf
+          printf '%s\n' "$GITHUB_SHA" > .next/standalone/public/revision.txt
+          HOSTNAME=127.0.0.1 PORT=3174 node .next/standalone/server.js &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3174/ -o /dev/null
+          HECTOR_TEST_PORT=3174 node --test tests/ui.mjs
+          tar -czf release.tar.gz -C .next/standalone .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hector
+          path: release.tar.gz
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: hector
+      - name: Publish the tested revision
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_KEY: ${{ secrets.VPS_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          printf '%s\n' "$VPS_KEY" > "$tmp/id"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$tmp/known_hosts"
+          ssh -T -i "$tmp/id" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o UserKnownHostsFile="$tmp/known_hosts" -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
+            "$VPS_USER@$VPS_HOST" "$GITHUB_SHA" < release.tar.gz
+      - name: Check public site and order API
+        run: |
+          set -euo pipefail
+          site=https://hector.warnify.org
+          test "$(curl -fsS --retry 3 --max-time 12 "$site/revision.txt?check=$GITHUB_SHA")" = "$GITHUB_SHA"
+          curl -fsS --retry 3 --max-time 12 "$site/" -o /dev/null
+          curl -fsS --retry 3 --max-time 12 "$site/api/orders/853933" |
+            jq -e '.number == "853933" and .matchedCount == 9 and .totalKopecks == 13178600'
